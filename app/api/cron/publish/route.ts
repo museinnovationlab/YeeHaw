@@ -15,6 +15,7 @@ import type { Post } from "@/lib/types";
 import { postToBluesky, isBlueskyConfigured } from "@/lib/bluesky";
 import { generateShareBlurb } from "@/lib/ai";
 import { SITE_URL } from "@/lib/site";
+import { heartbeat } from "@/lib/heartbeat";
 
 // Publishes scheduled posts whose time has come. Triggered by a scheduler
 // (Vercel Cron sends `Authorization: Bearer <CRON_SECRET>` automatically; an
@@ -38,6 +39,25 @@ async function handle(req: NextRequest) {
     return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   }
 
+  // Checks in with Healthchecks after the run (lib/heartbeat.ts), so a schedule that stops raises an alarm. Only an
+  // authorized run gets here. Counts only, or the failure's name.
+  let result: Awaited<ReturnType<typeof publishAndSend>>;
+  try {
+    result = await publishAndSend();
+  } catch (e) {
+    await heartbeat("yeehaw-publish", "fail", e instanceof Error ? e.name : "failed");
+    throw e;
+  }
+  await heartbeat(
+    "yeehaw-publish",
+    "ok",
+    `published=${result.published} emailed=${result.emailed.length} emailFailed=${result.emailFailed.length}`,
+  );
+  return NextResponse.json({ ok: true, ...result });
+}
+
+// Publishes what's due and cross-posts it, then sends the emails that are due.
+async function publishAndSend() {
   const published = await publishDueScheduledPosts();
 
   if (published.length) {
@@ -107,13 +127,12 @@ async function handle(req: NextRequest) {
   }
   for (const post of await getDueScheduledSends()) await trySend(post);
 
-  return NextResponse.json({
-    ok: true,
+  return {
     published: published.length,
     slugs: published.map((p) => p.slug),
     emailed,
     emailFailed,
-  });
+  };
 }
 
 export const GET = handle;
