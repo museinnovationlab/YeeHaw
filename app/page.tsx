@@ -6,7 +6,10 @@ import JsonLd from "@/components/JsonLd";
 import { objects, logos, stamps, type StampKey } from "@/lib/brand";
 import { getPublishedPosts } from "@/lib/repo/posts";
 import { formatDateShort } from "@/lib/format";
-import { SITE_URL, SITE_NAME, SITE_DESCRIPTION } from "@/lib/site";
+import type { Metadata } from "next";
+import { SITE_URL, SITE_NAME, SITE_DESCRIPTION, SITE_TITLE, SHARE_DESCRIPTION, pageMeta } from "@/lib/site";
+
+export const metadata: Metadata = pageMeta("/", { title: SITE_TITLE, description: SHARE_DESCRIPTION });
 
 export const revalidate = 120;
 

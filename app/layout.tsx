@@ -6,7 +6,7 @@ import {
   Atkinson_Hyperlegible,
 } from "next/font/google";
 import "./globals.css";
-import { SITE_URL, SITE_NAME, SITE_TAGLINE, SITE_DESCRIPTION } from "@/lib/site";
+import { SITE_URL, SITE_NAME, SITE_TITLE, SITE_DESCRIPTION, SHARE_DESCRIPTION } from "@/lib/site";
 
 // Brand typography (all free Google Fonts)
 const bungee = Bungee({
@@ -34,29 +34,27 @@ const atkinson = Atkinson_Hyperlegible({
   display: "swap",
 });
 
-const TITLE = `${SITE_NAME} — ${SITE_TAGLINE}`;
+const TITLE = SITE_TITLE;
 
 export const metadata: Metadata = {
   title: TITLE,
   description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
+  // Defaults only: no canonical address or share URL here, since every page without its own would
+  // claim to be the home page. Pages set theirs with pageMeta (lib/site.ts).
   alternates: {
-    canonical: "/",
     types: { "application/rss+xml": `${SITE_URL}/rss.xml` },
   },
   openGraph: {
     title: TITLE,
-    description:
-      "Weird finds, useful ideas, and good little detours, delivered to your inbox.",
+    description: SHARE_DESCRIPTION,
     type: "website",
-    url: SITE_URL,
     siteName: SITE_NAME,
   },
   twitter: {
     card: "summary_large_image",
     title: TITLE,
-    description:
-      "Weird finds, useful ideas, and good little detours, delivered to your inbox.",
+    description: SHARE_DESCRIPTION,
   },
 };
 

@@ -14,7 +14,7 @@ import { formatDateLong } from "@/lib/format";
 import { getPostBySlug, getPublishedPosts } from "@/lib/repo/posts";
 import { cleanHtml } from "@/lib/sanitize";
 import { decorateHr } from "@/lib/decor";
-import { SITE_URL, SITE_NAME, SITE_AUTHOR } from "@/lib/site";
+import { SITE_URL, SITE_NAME, SITE_AUTHOR, pageMeta } from "@/lib/site";
 
 export const revalidate = 300;
 
@@ -29,9 +29,12 @@ export async function generateMetadata({
   return {
     title: `${post.seoTitle ?? post.title} · YeeHaw`,
     description: post.seoDescription ?? post.dek,
-    openGraph: post.featuredImageUrl
-      ? { images: [{ url: post.featuredImageUrl }] }
-      : undefined,
+    ...pageMeta(`/posts/${post.slug}`, {
+      title: post.seoTitle ?? post.title,
+      description: post.seoDescription ?? post.dek,
+      image: post.featuredImageUrl,
+      type: "article",
+    }),
   };
 }
 

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import Sticker from "@/components/Sticker";
@@ -7,6 +8,7 @@ import { objects } from "@/lib/brand";
 export const metadata: Metadata = {
   title: "About · YeeHaw",
   description: "What YeeHaw is and why it exists.",
+  ...pageMeta("/about", { title: "About · YeeHaw", description: "What YeeHaw is and why it exists." }),
 };
 
 export default function AboutPage() {

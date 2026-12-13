@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMeta } from "@/lib/site";
 import SiteHeader from "@/components/SiteHeader";
 import SiteFooter from "@/components/SiteFooter";
 import SubscribeCta from "@/components/SubscribeCta";
@@ -10,6 +11,10 @@ import { getPublishedPosts } from "@/lib/repo/posts";
 export const metadata: Metadata = {
   title: "The Tape Rack · YeeHaw",
   description: "The full archive of YeeHaw issues — every mixtape, all in one place.",
+  ...pageMeta("/archive", {
+    title: "The Tape Rack · YeeHaw",
+    description: "The full archive of YeeHaw issues — every mixtape, all in one place.",
+  }),
 };
 
 export const revalidate = 120;
