@@ -26,8 +26,15 @@ export const Spotify = Node.create({
     };
   },
 
+  // Same guard as the Vimeo node: only Spotify's own player address makes a Spotify block, so a
+  // pasted iframe like src="javascript:…//open.spotify.com/embed" can't run script in the editor.
   parseHTML() {
-    return [{ tag: "iframe[src*='open.spotify.com/embed']" }];
+    return [
+      {
+        tag: "iframe[src*='open.spotify.com/embed']",
+        getAttrs: (el) => (safeSpotifySrc(el.getAttribute("src")) ? null : false),
+      },
+    ];
   },
 
   renderHTML({ HTMLAttributes }) {
@@ -36,6 +43,7 @@ export const Spotify = Node.create({
       "iframe",
       {
         ...rest,
+        src: safeSpotifySrc(rest.src),
         "data-spotify": String(height),
         width: "100%",
         height: String(height),
@@ -70,4 +78,19 @@ export function spotifyEmbed(url: string): { src: string; height: number } | nul
     src: `https://open.spotify.com/embed/${type}/${m[2]}`,
     height: compact ? 152 : 352,
   };
+}
+
+/** The only address a Spotify block may load: Spotify's embed player for one item, over https. */
+export function safeSpotifySrc(src: unknown): string | null {
+  if (typeof src !== "string") return null;
+  let url: URL;
+  try {
+    url = new URL(src);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  const path = /^\/embed\/(playlist|album|track|artist|show|episode)\/[A-Za-z0-9]{22}\/?$/i;
+  if (url.hostname !== "open.spotify.com" || !path.test(url.pathname)) return null;
+  return `https://open.spotify.com${url.pathname}${url.search}`;
 }
