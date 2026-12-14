@@ -218,7 +218,9 @@ export default function RichTextEditor({
   const editor = useEditor({
     immediatelyRender: false, // avoid SSR hydration mismatch
     extensions: [
-      StarterKit.configure({ heading: { levels: [2, 3] } }),
+      // StarterKit 3 brings its own Link (which opens a link when it is clicked) and Underline; turn
+      // those off so the ones configured below are the only copies.
+      StarterKit.configure({ heading: { levels: [2, 3] }, link: false, underline: false }),
       Underline,
       Image.configure({ inline: false, allowBase64: false }),
       Youtube.configure({ nocookie: true, controls: true, modestBranding: true, width: 640, height: 360 }),
